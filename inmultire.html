@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Înmulțire - Paul Vlad 2026</title>
+    <style>
+        :root { --bg: #1a1a2e; --accent: #e94560; --green: #27ae60; --blue: #2980b9; --text: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .container { background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px; text-align: center; width: 90%; max-width: 400px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        .hidden { display: none; }
+        input, select { width: 85%; padding: 12px; margin: 10px 0; border-radius: 5px; border: none; font-size: 1.1rem; text-align: center; }
+        button { width: 90%; padding: 15px; margin-top: 15px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; transition: 0.2s; }
+        #btn-start { background: var(--green); }
+        #btn-check { background: var(--blue); }
+        #question { font-size: 3.5rem; font-weight: bold; margin: 15px 0; color: #f1c40f; }
+        #message { height: 30px; font-weight: bold; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div id="screen-start" class="container">
+        <h1>ÎNMULȚIRE</h1>
+        <input type="text" id="input-name" placeholder="Numele tău..." maxlength="20">
+        <select id="select-nr">
+            <option value="20">20 întrebări</option>
+            <option value="50">50 întrebări</option>
+            <option value="100">100 întrebări</option>
+        </select>
+        <button id="btn-start">ÎNCEPE TESTUL</button>
+    </div>
+
+    <div id="screen-game" class="container hidden">
+        <div id="progress" style="color: #888; font-size: 0.8rem;"></div>
+        <div id="question">-- × --</div>
+        <div id="message"></div>
+        <input type="number" id="input-ans" placeholder="Răspuns..." inputmode="numeric">
+        <button id="btn-check">VERIFICĂ</button>
+    </div>
+
+    <div id="screen-final" class="container hidden">
+        <h1>FINALIZAT</h1>
+        <div id="result-info" style="font-size: 1.2rem; margin-bottom: 20px;"></div>
+        <button onclick="location.reload()" style="background: #8e44ad;">REIA TESTUL</button>
+    </div>
+
+    <script>
+        let corecte = 0, gresite = 0, index = 0, total = 0, numeJucator = "";
+        let a, b, intrebari = [];
+
+        document.getElementById('btn-start').onclick = () => {
+            numeJucator = document.getElementById('input-name').value.trim() || "Elev";
+            total = parseInt(document.getElementById('select-nr').value);
+            for(let i=1; i<=10; i++) for(let j=1; j<=10; j++) intrebari.push([i, j]);
+            intrebari.sort(() => Math.random() - 0.5);
+            intrebari = intrebari.slice(0, total);
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            urmatoarea();
+        };
+
+        function urmatoarea() {
+            if (index < total) {
+                [a, b] = intrebari[index];
+                document.getElementById('question').innerText = `${a} × ${b}`;
+                document.getElementById('progress').innerText = `Întrebarea ${index + 1} / ${total}`;
+                document.getElementById('input-ans').value = "";
+                document.getElementById('message').innerText = "";
+                document.getElementById('input-ans').disabled = false;
+                document.getElementById('input-ans').focus();
+            } else {
+                finaliza();
+            }
+        }
+
+        function verifica() {
+            let val = document.getElementById('input-ans').value.trim();
+            if(!val || document.getElementById('input-ans').disabled) return;
+            document.getElementById('input-ans').disabled = true;
+            if(parseInt(val) === a * b) {
+                corecte++;
+                document.getElementById('message').innerText = "CORECT!";
+                document.getElementById('message').style.color = "#27ae60";
+                index++; setTimeout(urmatoarea, 700);
+            } else {
+                gresite++;
+                document.getElementById('message').innerText = "GREȘIT!";
+                document.getElementById('message').style.color = "#e94560";
+                index++; setTimeout(urmatoarea, 900);
+            }
+        }
+
+        function finaliza() {
+            let procent = (corecte / total) * 100;
+            let nota = Math.max(1, (procent / 10).toFixed(2));
+            let date = JSON.parse(localStorage.getItem('scoruri_tabla')) || [];
+            date.push({
+                nume: numeJucator,
+                nota: nota,
+                data: new Date().toLocaleString('ro-RO'),
+                detalii: `Înmulțire (${total} întrebări)`
+            });
+            localStorage.setItem('scoruri_tabla', JSON.stringify(date));
+            document.getElementById('result-info').innerHTML = `Bravo <b>${numeJucator}</b>!<br>Nota: <b>${nota}</b>`;
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-final').classList.remove('hidden');
+        }
+
+        document.getElementById('btn-check').onclick = verifica;
+        document.getElementById('input-ans').onkeypress = (e) => { if(e.key === 'Enter') verifica(); };
+    </script>
+</body>
+</html>

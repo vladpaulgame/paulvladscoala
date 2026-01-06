@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Autentificare 2026</title>
+    <style>
+        :root { --bg: #0f0f1a; --card: #1a1a2e; --accent: #e94560; --text: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .container { background: var(--card); padding: 2rem; border-radius: 15px; width: 100%; max-width: 600px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); text-align: center; }
+        .hidden { display: none; }
+        
+        input { width: 90%; padding: 12px; margin: 10px 0; border-radius: 5px; border: 1px solid #333; background: #0f0f1a; color: white; }
+        button { width: 90%; padding: 12px; margin-top: 10px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .btn-register { background: #27ae60; color: white; } /* Buton verde pentru înregistrare */
+        .btn-login { background: var(--accent); color: white; } /* Buton roșu pentru logare */
+        .btn-forgot { background: none; color: #aaa; font-size: 0.8rem; margin-top: 5px; } /* Link Am uitat parola */
+        
+        .user-row { background: #252545; margin: 10px 0; padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent); }
+        .details { background: rgba(0,0,0,0.2); margin-top: 10px; padding: 10px; border-radius: 5px; }
+        .grade-item { border-bottom: 1px solid #444; padding: 10px 0; }
+        .logout-btn { background: #555; color: white; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- ECRAN AUTENTIFICARE -->
+    <div id="auth-box" class="container">
+        <h1>ADMIN LOGIN</h1>
+        <p id="info-auth">Introdu datele pentru a te loga sau înregistra.</p>
+        <input type="email" id="email" placeholder="Email (ex: admin@scoala.ro)">
+        <input type="password" id="password" placeholder="Parolă">
+        
+        <button class="btn-register" onclick="handleAuth('register')">CREEAZĂ CONT NOU</button>
+        <button class="btn-login" onclick="handleAuth('login')">LOGARE</button>
+        
+        <!-- Butonul "Am uitat parola" -->
+        <button class="btn-forgot" onclick="forgotPassword()">Am uitat parola</button>
+    </div>
+
+    <!-- ECRAN REZULTATE (PRIVAT) -->
+    <div id="results-box" class="container hidden">
+        <h1>TABEL REZULTATE</h1>
+        <p>Apasă pe numele unui elev pentru a vedea notele.</p>
+        <div id="grouped-list"></div>
+        <button class="logout-btn" onclick="location.reload()">DECONECTARE</button>
+    </div>
+
+    <script>
+        // Funcția principală de autentificare
+        function handleAuth(actionType) {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            if(!email || !pass) { alert("Completează ambele câmpuri!"); return; }
+
+            if(actionType === 'register') {
+                if (localStorage.getItem(`user_${email}`)) {
+                    alert("Există deja un cont cu acest email!");
+                } else {
+                    localStorage.setItem(`user_${email}`, pass);
+                    alert("Contul nou a fost creat cu succes! Acum te poți loga.");
+                }
+            } else if (actionType === 'login') {
+                const savedPass = localStorage.getItem(`user_${email}`);
+                if(savedPass && savedPass === pass) {
+                    showResults(email);
+                } else {
+                    alert("Email sau parolă greșită!");
+                }
+            }
+        }
+
+        // Funcția "Am uitat parola" (simulată)
+        function forgotPassword() {
+            const email = document.getElementById('email').value;
+            if(!email) {
+                alert("Te rog introdu emailul în câmpul de sus pentru a recupera parola.");
+                return;
+            }
+            
+            const savedPass = localStorage.getItem(`user_${email}`);
+            if(savedPass) {
+                // Aici ar fi "trimiterea emailului", dar o simulăm cu o alertă
+                alert(`Parola ta (salvată local) este: ${savedPass}`);
+            } else {
+                alert("Acest email nu a fost găsit în baza de date locală.");
+            }
+        }
+
+        // Restul funcțiilor (showResults, toggleDetails) rămân la fel
+        function showResults() {
+            document.getElementById('auth-box').classList.add('hidden');
+            document.getElementById('results-box').classList.remove('hidden');
+            const rawData = JSON.parse(localStorage.getItem('scoruri_tabla')) || [];
+            const listDiv = document.getElementById('grouped-list');
+            listDiv.innerHTML = "";
+            if(rawData.length === 0) { listDiv.innerHTML = "<p>Niciun rezultat găsit.</p>"; return; }
+            const grouped = rawData.reduce((acc, curr) => {
+                if (!acc[curr.nume]) acc[curr.nume] = []; acc[curr.nume].push(curr); return acc;
+            }, {});
+            for (let nume in grouped) {
+                const userDiv = document.createElement('div'); userDiv.className = 'user-row';
+                userDiv.innerHTML = `
+                    <div onclick="document.getElementById('det-${nume}').classList.toggle('hidden')" style="display:flex; justify-content:space-between; font-weight:bold;">
+                        <span>👤 ${nume}</span>
+                        <span>${grouped[nume].length} teste ▾</span>
+                    </div>
+                    <div id="det-${nume}" class="details hidden">
+                        ${grouped[nume].reverse().map(item => `
+                            <div class="grade-item">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span class="grade-val">Nota: ${item.nota}</span>
+                                    <span style="font-size:0.8rem; color:#aaa;">${item.data}</span>
+                                </div>
+                                <div style="font-size:0.85rem; color:#e94560; margin-top:5px;">📌 ${item.detalii || 'Test General'}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                listDiv.appendChild(userDiv);
+            }
+        }
+    </script>
+</body>
+</html>

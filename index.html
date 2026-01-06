@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meniu Principal - MateQuiz</title>
+    <style>
+        :root { --bg: #1a1a2e; --card: #1a1a2e; --accent: #e94560; --text: #ffffff; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: rgba(255, 255, 255, 0.05); padding: 2rem; border-radius: 15px; width: 90%; max-width: 400px; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+        h1 { color: var(--accent); }
+        button { width: 90%; padding: 15px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem; color: white; transition: 0.2s; }
+        #btn-inmultire { background: #2980b9; }
+        #btn-adunare { background: #27ae60; }
+        #btn-admin { background: #555; font-size: 0.8rem; width: 50%; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>BUN VENIT!</h1>
+        <p>Ce exerciții dorești să rezolvi?</p>
+        
+        <button id="btn-inmultire" onclick="window.location.href='inmultire.html'">ÎNMULȚIRE</button>
+        <button id="btn-adunare" onclick="window.location.href='scadereadunare.html'">ADUNARE ȘI SCĂDERE</button>
+
+        <p style="margin-top: 30px;"><button id="btn-admin" onclick="window.location.href='admin.html'">PANOU ADMIN</button></p>
+    </div>
+
+</body>
+</html>
